@@ -241,9 +241,14 @@ def load_state_dict_reference_only(model, ckpt_path, reinit_hint_block=False, st
     new_state_dict = copy_diffusion_outputblocks(state_dict)
     if reinit_hint_block:
         print("Ignoring hint block parameters from checkpoint!")
-        for k in list(state_dict.keys()):
-            if k.startswith("control_model.input_hint_block"):
-                state_dict.pop(k)
+        for k in list(new_state_dict):
+            if k.startswith("control_model.input_hint_block."):
+                new_state_dict.pop(k)
+        if strict:
+            new_state_dict.update({
+                k: v for k, v in model.state_dict().items()
+                if k.startswith("control_model.input_hint_block.")
+            })
     
     model.load_state_dict(new_state_dict, strict=strict)
     del state_dict   
@@ -259,9 +264,14 @@ def load_state_dict_reference_only_mask(model, ckpt_path, reinit_hint_block=Fals
     
     if reinit_hint_block:
         print("Ignoring hint block parameters from checkpoint!")
-        for k in list(state_dict.keys()):
-            if k.startswith("control_model.input_hint_block"):
-                state_dict.pop(k)
+        for k in list(new_state_dict):
+            if k.startswith("control_model.input_hint_block."):
+                new_state_dict.pop(k)
+        if strict:
+            new_state_dict.update({
+                k: v for k, v in model.state_dict().items()
+                if k.startswith("control_model.input_hint_block.")
+            })
     
     model.load_state_dict(new_state_dict, strict=strict)
     # pdb.set_trace()
